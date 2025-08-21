@@ -9,16 +9,13 @@ import {
   Post,
   Put,
   Req,
-  UseGuards,
 } from '@nestjs/common';
-import { UserService } from 'src/users/entities/user.service';
+import { UserService } from './users.service';
 import { CreateUserDto } from 'src/users/dto/create-user.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { User } from 'src/users/entities/user.entity';
-import { AuthGuard } from '@nestjs/passport';
-import { Request } from 'express';
+import type { Request } from 'express';
 
-@UseGuards(AuthGuard('jwt'))
 @Controller('api/users')
 export class UserController {
   constructor(private userService: UserService) {}
@@ -37,8 +34,9 @@ export class UserController {
   }
 
   @Get('current-user')
-  async currentUser(@Req() req: Request): Promise<User> {
-    return this.userService.findOne(req.user['id']);
+  async currentUser(@Req() req: Request): Promise<User | null> {
+    if (!req.user) return null;
+    return this.userService.findOne(req.user.id);
   }
 
   @Get(':userId')

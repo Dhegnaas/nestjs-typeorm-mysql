@@ -16,7 +16,7 @@ export class UserService {
     return this.UserRepository.find();
   }
 
-  findOne(id: number) {
+  findOne(id: number): Promise<User | null> {
     return this.UserRepository.findOneBy({ id });
   }
 
@@ -25,34 +25,30 @@ export class UserService {
   }
 
   async create(createUserDto: CreateUserDto): Promise<User> {
-    const User = this.UserRepository.create(createUserDto);
-    return await this.UserRepository.save(User);
+    const user = this.UserRepository.create(createUserDto);
+    return await this.UserRepository.save(user);
   }
 
-  async updateStatus(User: User): Promise<User> {
-    return await this.UserRepository.save(User);
+  async updateStatus(userId: number, status: string): Promise<User> {
+    const user = await this.UserRepository.findOneBy({ id: userId });
+    if (!user) throw new NotFoundException(`User ${userId} not found`);
+    user.status = status;
+    return await this.UserRepository.save(user);
   }
 
-  async cancel(User: User): Promise<User> {
-    return await this.UserRepository.save(User);
-  }
-  // ------------------------------------------------------------------------------------------------
-  async update(
-    updateUserDto: UpdateUserDto,
-    id: number,
-  ): Promise<User | undefined> {
-    const User = await this.UserRepository.findOneBy({ id });
-    if (!User) {
+  async update(updateUserDto: UpdateUserDto, id: number): Promise<User> {
+    const user = await this.UserRepository.findOneBy({ id });
+    if (!user) {
       throw new NotFoundException(`User with id ${id} not found.`);
     }
 
-    Users.first_name = updateUserDto.first_name;
-    User.last_name = updateUserDto.last_name;
-    User.phone = updateUserDto.phone;
-    User.email = updateUserDto.email;
-    User.password = updateUserDto.password;
+    user.first_name = updateUserDto.first_name ?? user.first_name;
+    user.last_name = updateUserDto.last_name ?? user.last_name;
+    user.phone = updateUserDto.phone ?? user.phone;
+    user.email = updateUserDto.email ?? user.email;
+    user.password = updateUserDto.password ?? user.password;
 
-    return await this.UserRepository.save(User);
+    return await this.UserRepository.save(user);
   }
 
   async delete(id: number): Promise<void> {
