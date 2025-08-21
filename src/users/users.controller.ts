@@ -14,7 +14,7 @@ import { UserService } from './users.service';
 import { CreateUserDto } from 'src/users/dto/create-user.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { User } from 'src/users/entities/user.entity';
-import type { Request } from 'express';
+import type { RequestWithUser } from 'src/auth/interfaces/request-with-user.interface';
 
 @Controller('api/users')
 export class UserController {
@@ -34,7 +34,7 @@ export class UserController {
   }
 
   @Get('current-user')
-  async currentUser(@Req() req: Request): Promise<User | null> {
+  async currentUser(@Req() req: RequestWithUser): Promise<User | null> {
     if (!req.user) return null;
     return this.userService.findOne(req.user.id);
   }

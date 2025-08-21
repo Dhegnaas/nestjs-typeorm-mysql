@@ -3,8 +3,9 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
-// import { AuthModule } from './auth/auth.module';
-
+import { AuthModule } from './auth/auth.module';
+import { CustomersModule } from './customers/customers.module';
+// import { UseModule } from './interfaces/use/use.module';
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -20,7 +21,9 @@ import { UsersModule } from './users/users.module';
       //entities: [AuditTrail], // Add the AuditTrail entity here
     }),
     UsersModule,
-    // AuthModule,
+    CustomersModule,
+    AuthModule,
+    // UseModule,
 ],
   controllers: [AppController],
   providers: [AppService],
