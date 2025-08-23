@@ -1,11 +1,12 @@
+// src/app.module.ts
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
-import { AuthModule } from './auth/auth.module';
 import { CustomersModule } from './customers/customers.module';
-// import { UseModule } from './interfaces/use/use.module';
+import { AuthModule } from './auth/auth.module';
+import { User } from './users/entities/user.entity';
+import { Customer } from './customers/entities/customer.entity';
+
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -15,17 +16,12 @@ import { CustomersModule } from './customers/customers.module';
       username: 'root',
       password: '',
       database: 'nestmysql',
-      synchronize: true,
-      retryAttempts: 0,
-      autoLoadEntities: true,
-      //entities: [AuditTrail], // Add the AuditTrail entity here
+      entities: [User, Customer],
+      synchronize: true, // auto create tables (disable in production)
     }),
     UsersModule,
     CustomersModule,
     AuthModule,
-    // UseModule,
-],
-  controllers: [AppController],
-  providers: [AppService],
+  ],
 })
 export class AppModule {}
